@@ -34,6 +34,38 @@ def get_rows(server, access_token, base_uuid, table_name):
     else:
         return data["rows"]
 
+def filtere_raeume(rows, mindestplaetze, nur_mit_beamer):
+    liste = []
+    for row in rows:
+        if row["Kapazität"] >= mindestplaetze and nur_mit_beamer:
+            raum = row["Räume"]
+            plaetze = row["Kapazität"]
+            beamer = row.get("Beamer", False)
+
+            if plaetze < mindestplaetze:
+                continue
+            if nur_mit_beamer and not beamer:
+                continue
+
+            if beamer:
+                beamer_text = "ja"
+            else:
+                beamer_text = "nein"
+            
+            rooms = {
+                "raum": raum,
+                "plaetze": plaetze,
+                "beamer": beamer_text
+            }
+
+            liste.append(rooms)
+            
+    return liste
+ 
+
+
+
+
 
 if __name__ == "__main__":
 
@@ -58,3 +90,5 @@ if __name__ == "__main__":
     rows = get_rows(server, result["access_token"], base_uuid, table_name)
     anzahl_raeume = len(rows)
     print(f"{anzahl_raeume} Räume aus SeaTable geladen.")
+
+    print(filtere_raeume(rows, 30, True) )
