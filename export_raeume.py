@@ -10,7 +10,7 @@ def get_json(url, headers=None, params = None):
         response.raise_for_status()
         return response.json()
     except requests.Timeout:
-        print("Server hat nicht rechtzeitig geantwortet")
+        print("Server hat nicht rechtzeitig geantwortet. Ist VPN verbunden ?")
     except requests.ConnectionError:
         print("Server nicht erreichbar, möglicherweise kein VPN aktiviert")
     except requests.HTTPError:
@@ -64,16 +64,26 @@ def filtere_raeume(rows, mindestplaetze, nur_mit_beamer):
     return liste
  
 def speichere_csv(raeume, dateiname):
-    with open(dateiname, "w", encoding="utf-8", newline="") as file:
-        writer = csv.DictWriter(file, fieldnames=["raum", "plaetze", "beamer"])
-        writer.writeheader()
-        for raum in raeume:
-            writer.writerow(raum)
+    try:
+        with open(dateiname, "w", encoding="utf-8", newline="") as file:
+            writer = csv.DictWriter(file, fieldnames=["raum", "plaetze", "beamer"])
+            writer.writeheader()
+            for raum in raeume:
+                writer.writerow(raum)
+        return True
+    except PermissionError:
+        print(f"{dateiname} ist gesperrt. Ist die Datei noch in Excel geöffnet?")
+        return False
+
 
 def speichere_json(raeume, dateiname):
-    with open(dateiname, "w", encoding="utf-8") as file:
-        json.dump(raeume, file, indent=2, ensure_ascii=False)
-
+    try:
+        with open(dateiname, "w", encoding="utf-8") as file:
+            json.dump(raeume, file, indent=2, ensure_ascii=False)
+        return True
+    except PermissionError:
+        print(f"{dateiname} ist gesperrt. Ist die Datei noch in Excel geöffnet?")
+        return False
 
 if __name__ == "__main__":
 
@@ -102,6 +112,8 @@ if __name__ == "__main__":
     print(filtere_raeume(rows, 30, True) )
 
     passende = filtere_raeume(rows, 18, True)
-    speichere_csv(passende, "raeume.csv")
-    speichere_json(passende, "raeume.json")
-    print(f"{len(passende)} Räume gespeichert in raeume.csv und raeume.json")
+
+    csv_ok = speichere_csv(passende, "raeume.csv")
+    json_ok = speichere_json(passende, "raeume.json")
+    if csv_ok and json_ok:
+        print(f"{len(passende)} Räume gespeichert in raeume.csv und raeume.json")
