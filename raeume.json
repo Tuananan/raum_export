@@ -1,0 +1,12 @@
+[
+  {
+    "raum": "A1.03",
+    "plaetze": 20,
+    "beamer": "ja"
+  },
+  {
+    "raum": "B2.14",
+    "plaetze": 50,
+    "beamer": "ja"
+  }
+]

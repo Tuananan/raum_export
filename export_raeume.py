@@ -2,6 +2,7 @@ import os
 import requests
 from dotenv import load_dotenv
 import csv
+import json
 
 def get_json(url, headers=None, params = None):
     try:
@@ -62,9 +63,16 @@ def filtere_raeume(rows, mindestplaetze, nur_mit_beamer):
             
     return liste
  
+def speichere_csv(raeume, dateiname):
+    with open(dateiname, "w", encoding="utf-8", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=["raum", "plaetze", "beamer"])
+        writer.writeheader()
+        for raum in raeume:
+            writer.writerow(raum)
 
-
-
+def speichere_json(raeume, dateiname):
+    with open(dateiname, "w", encoding="utf-8") as file:
+        json.dump(raeume, file, indent=2, ensure_ascii=False)
 
 
 if __name__ == "__main__":
@@ -92,3 +100,8 @@ if __name__ == "__main__":
     print(f"{anzahl_raeume} Räume aus SeaTable geladen.")
 
     print(filtere_raeume(rows, 30, True) )
+
+    passende = filtere_raeume(rows, 18, True)
+    speichere_csv(passende, "raeume.csv")
+    speichere_json(passende, "raeume.json")
+    print(f"{len(passende)} Räume gespeichert in raeume.csv und raeume.json")
